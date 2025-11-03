@@ -11,7 +11,19 @@ export default function TabLayout() {
       name: '(home)',
       route: '/(tabs)/(home)/',
       icon: 'house.fill',
-      label: 'Home',
+      label: 'Dashboard',
+    },
+    {
+      name: 'patients',
+      route: '/(tabs)/patients',
+      icon: 'person.2.fill',
+      label: 'Patients',
+    },
+    {
+      name: 'communication',
+      route: '/(tabs)/communication',
+      icon: 'message.fill',
+      label: 'Messages',
     },
     {
       name: 'profile',
@@ -27,7 +39,15 @@ export default function TabLayout() {
       <NativeTabs>
         <NativeTabs.Trigger name="(home)">
           <Icon sf="house.fill" drawable="ic_home" />
-          <Label>Home</Label>
+          <Label>Dashboard</Label>
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="patients">
+          <Icon sf="person.2.fill" drawable="ic_patients" />
+          <Label>Patients</Label>
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="communication">
+          <Icon sf="message.fill" drawable="ic_messages" />
+          <Label>Messages</Label>
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="profile">
           <Icon sf="person.fill" drawable="ic_profile" />
@@ -47,6 +67,8 @@ export default function TabLayout() {
         }}
       >
         <Stack.Screen name="(home)" />
+        <Stack.Screen name="patients" />
+        <Stack.Screen name="communication" />
         <Stack.Screen name="profile" />
       </Stack>
       <FloatingTabBar tabs={tabs} />

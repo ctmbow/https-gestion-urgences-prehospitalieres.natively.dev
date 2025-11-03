@@ -1,78 +1,85 @@
-import React from "react";
-import { Stack, Link } from "expo-router";
-import { FlatList, Pressable, StyleSheet, View, Text, Alert, Platform } from "react-native";
-import { IconSymbol } from "@/components/IconSymbol";
-import { GlassView } from "expo-glass-effect";
-import { useTheme } from "@react-navigation/native";
 
-const ICON_COLOR = "#007AFF";
+import React, { useState } from "react";
+import { Stack } from "expo-router";
+import { FlatList, Pressable, StyleSheet, View, Text, Alert, Platform, ScrollView } from "react-native";
+import { IconSymbol } from "@/components/IconSymbol";
+import { colors } from "@/styles/commonStyles";
 
 export default function HomeScreen() {
-  const theme = useTheme();
-  const modalDemos = [
-    {
-      title: "Standard Modal",
-      description: "Full screen modal presentation",
-      route: "/modal",
-      color: "#007AFF",
-    },
-    {
-      title: "Form Sheet",
-      description: "Bottom sheet with detents and grabber",
-      route: "/formsheet",
-      color: "#34C759",
-    },
-    {
-      title: "Transparent Modal",
-      description: "Overlay without obscuring background",
-      route: "/transparent-modal",
-      color: "#FF9500",
-    }
-  ];
+  const [activeAmbulances] = useState([
+    { id: '1', name: 'Ambulance 01', status: 'available', location: 'Downtown', patients: 0 },
+    { id: '2', name: 'Ambulance 02', status: 'en-route', location: 'Highway 101', patients: 1 },
+    { id: '3', name: 'Ambulance 03', status: 'at-hospital', location: 'City Hospital', patients: 0 },
+  ]);
 
-  const renderModalDemo = ({ item }: { item: (typeof modalDemos)[0] }) => (
-    <GlassView style={[
-      styles.demoCard,
-      Platform.OS !== 'ios' && { backgroundColor: theme.dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' }
-    ]} glassEffectStyle="regular">
-      <View style={[styles.demoIcon, { backgroundColor: item.color }]}>
-        <IconSymbol name="square.grid.3x3" color="white" size={24} />
+  const [incidents] = useState([
+    { id: '1', type: 'Cardiac', severity: 'critical', location: 'Main St', time: '2 min ago' },
+    { id: '2', type: 'Trauma', severity: 'high', location: 'Oak Ave', time: '15 min ago' },
+  ]);
+
+  const renderAmbulanceCard = ({ item }: { item: typeof activeAmbulances[0] }) => {
+    const statusColor = item.status === 'available' ? colors.success : item.status === 'en-route' ? colors.warning : colors.textSecondary;
+    const statusLabel = item.status === 'available' ? 'Available' : item.status === 'en-route' ? 'En Route' : 'At Hospital';
+
+    return (
+      <View style={[styles.ambulanceCard, { backgroundColor: colors.card, borderColor: colors.grey }]}>
+        <View style={styles.ambulanceHeader}>
+          <View style={[styles.statusIndicator, { backgroundColor: statusColor }]} />
+          <View style={styles.ambulanceInfo}>
+            <Text style={[styles.ambulanceName, { color: colors.text }]}>{item.name}</Text>
+            <Text style={[styles.ambulanceStatus, { color: colors.textSecondary }]}>{statusLabel}</Text>
+          </View>
+          <IconSymbol name="ambulance.fill" size={24} color={colors.primary} />
+        </View>
+        <View style={styles.ambulanceDetails}>
+          <View style={styles.detailRow}>
+            <IconSymbol name="location.fill" size={16} color={colors.textSecondary} />
+            <Text style={[styles.detailText, { color: colors.textSecondary }]}>{item.location}</Text>
+          </View>
+          <View style={styles.detailRow}>
+            <IconSymbol name="person.fill" size={16} color={colors.textSecondary} />
+            <Text style={[styles.detailText, { color: colors.textSecondary }]}>Patients: {item.patients}</Text>
+          </View>
+        </View>
       </View>
-      <View style={styles.demoContent}>
-        <Text style={[styles.demoTitle, { color: theme.colors.text }]}>{item.title}</Text>
-        <Text style={[styles.demoDescription, { color: theme.dark ? '#98989D' : '#666' }]}>{item.description}</Text>
-      </View>
-      <Link href={item.route as any} asChild>
-        <Pressable>
-          <GlassView style={[
-            styles.tryButton,
-            Platform.OS !== 'ios' && { backgroundColor: theme.dark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.08)' }
-          ]} glassEffectStyle="clear">
-            <Text style={[styles.tryButtonText, { color: theme.colors.primary }]}>Try It</Text>
-          </GlassView>
+    );
+  };
+
+  const renderIncidentCard = ({ item }: { item: typeof incidents[0] }) => {
+    const severityColor = item.severity === 'critical' ? colors.error : item.severity === 'high' ? colors.warning : colors.accent;
+
+    return (
+      <View style={[styles.incidentCard, { backgroundColor: colors.card, borderColor: colors.grey }]}>
+        <View style={[styles.severityBadge, { backgroundColor: severityColor }]}>
+          <Text style={styles.severityText}>{item.severity.toUpperCase()}</Text>
+        </View>
+        <View style={styles.incidentContent}>
+          <Text style={[styles.incidentType, { color: colors.text }]}>{item.type}</Text>
+          <Text style={[styles.incidentLocation, { color: colors.textSecondary }]}>{item.location}</Text>
+          <Text style={[styles.incidentTime, { color: colors.textSecondary }]}>{item.time}</Text>
+        </View>
+        <Pressable style={[styles.actionButton, { backgroundColor: colors.primary }]}>
+          <IconSymbol name="arrow.right" size={16} color="white" />
         </Pressable>
-      </Link>
-    </GlassView>
-  );
+      </View>
+    );
+  };
 
   const renderHeaderRight = () => (
     <Pressable
-      onPress={() => Alert.alert("Not Implemented", "This feature is not implemented yet")}
+      onPress={() => Alert.alert("New Incident", "Create a new incident report")}
       style={styles.headerButtonContainer}
     >
-      <IconSymbol name="plus" color={theme.colors.primary} />
+      <IconSymbol name="plus" color={colors.primary} />
     </Pressable>
   );
 
   const renderHeaderLeft = () => (
     <Pressable
-      onPress={() => Alert.alert("Not Implemented", "This feature is not implemented yet")}
+      onPress={() => Alert.alert("Settings", "Open settings")}
       style={styles.headerButtonContainer}
     >
-      <IconSymbol
-        name="gear"
-        color={theme.colors.primary}
-      />
+      <IconSymbol name="gear" color={colors.primary} />
     </Pressable>
   );
 
@@ -81,25 +88,57 @@ export default function HomeScreen() {
       {Platform.OS === 'ios' && (
         <Stack.Screen
           options={{
-            title: "Building the app...",
+            title: "Medical Dispatch",
             headerRight: renderHeaderRight,
             headerLeft: renderHeaderLeft,
           }}
         />
       )}
-      <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-        <FlatList
-          data={modalDemos}
-          renderItem={renderModalDemo}
-          keyExtractor={(item) => item.route}
-          contentContainerStyle={[
-            styles.listContainer,
-            Platform.OS !== 'ios' && styles.listContainerWithTabBar
-          ]}
-          contentInsetAdjustmentBehavior="automatic"
-          showsVerticalScrollIndicator={false}
-        />
-      </View>
+      <ScrollView 
+        style={[styles.container, { backgroundColor: colors.background }]}
+        contentContainerStyle={[
+          styles.scrollContent,
+          Platform.OS !== 'ios' && styles.scrollContentWithTabBar
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Active Ambulances</Text>
+          <FlatList
+            data={activeAmbulances}
+            renderItem={renderAmbulanceCard}
+            keyExtractor={(item) => item.id}
+            scrollEnabled={false}
+            nestedScrollEnabled={false}
+          />
+        </View>
+
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Recent Incidents</Text>
+          <FlatList
+            data={incidents}
+            renderItem={renderIncidentCard}
+            keyExtractor={(item) => item.id}
+            scrollEnabled={false}
+            nestedScrollEnabled={false}
+          />
+        </View>
+
+        <View style={styles.statsContainer}>
+          <View style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.grey }]}>
+            <Text style={[styles.statNumber, { color: colors.primary }]}>3</Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Active Units</Text>
+          </View>
+          <View style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.grey }]}>
+            <Text style={[styles.statNumber, { color: colors.warning }]}>2</Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Incidents</Text>
+          </View>
+          <View style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.grey }]}>
+            <Text style={[styles.statNumber, { color: colors.success }]}>1</Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Available</Text>
+          </View>
+        </View>
+      </ScrollView>
     </>
   );
 }
@@ -107,55 +146,130 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // backgroundColor handled dynamically
   },
-  listContainer: {
+  scrollContent: {
     paddingVertical: 16,
     paddingHorizontal: 16,
   },
-  listContainerWithTabBar: {
-    paddingBottom: 100, // Extra padding for floating tab bar
+  scrollContentWithTabBar: {
+    paddingBottom: 100,
   },
-  demoCard: {
+  section: {
+    marginBottom: 24,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 12,
+  },
+  ambulanceCard: {
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
+    elevation: 2,
+  },
+  ambulanceHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  statusIndicator: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginRight: 12,
+  },
+  ambulanceInfo: {
+    flex: 1,
+  },
+  ambulanceName: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  ambulanceStatus: {
+    fontSize: 12,
+  },
+  ambulanceDetails: {
+    gap: 8,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  detailText: {
+    fontSize: 12,
+  },
+  incidentCard: {
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
     flexDirection: 'row',
     alignItems: 'center',
+    borderWidth: 1,
+    boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
+    elevation: 2,
   },
-  demoIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
+  severityBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 6,
+    marginRight: 12,
   },
-  demoContent: {
+  severityText: {
+    color: 'white',
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  incidentContent: {
     flex: 1,
   },
-  demoTitle: {
-    fontSize: 18,
+  incidentType: {
+    fontSize: 16,
     fontWeight: '600',
     marginBottom: 4,
-    // color handled dynamically
   },
-  demoDescription: {
-    fontSize: 14,
-    lineHeight: 18,
-    // color handled dynamically
+  incidentLocation: {
+    fontSize: 12,
+    marginBottom: 4,
+  },
+  incidentTime: {
+    fontSize: 11,
+  },
+  actionButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 12,
+  },
+  statCard: {
+    flex: 1,
+    borderRadius: 12,
+    padding: 16,
+    alignItems: 'center',
+    borderWidth: 1,
+    boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
+    elevation: 2,
+  },
+  statNumber: {
+    fontSize: 24,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+  statLabel: {
+    fontSize: 12,
+    textAlign: 'center',
   },
   headerButtonContainer: {
     padding: 6,
-  },
-  tryButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 6,
-  },
-  tryButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    // color handled dynamically
   },
 });
