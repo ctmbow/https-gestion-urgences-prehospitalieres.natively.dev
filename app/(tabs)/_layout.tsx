@@ -14,6 +14,12 @@ export default function TabLayout() {
       label: 'Dashboard',
     },
     {
+      name: 'tracking',
+      route: '/(tabs)/tracking',
+      icon: 'location.fill',
+      label: 'Tracking',
+    },
+    {
       name: 'patients',
       route: '/(tabs)/patients',
       icon: 'person.2.fill',
@@ -41,6 +47,10 @@ export default function TabLayout() {
           <Icon sf="house.fill" drawable="ic_home" />
           <Label>Dashboard</Label>
         </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="tracking">
+          <Icon sf="location.fill" drawable="ic_tracking" />
+          <Label>Tracking</Label>
+        </NativeTabs.Trigger>
         <NativeTabs.Trigger name="patients">
           <Icon sf="person.2.fill" drawable="ic_patients" />
           <Label>Patients</Label>
@@ -67,6 +77,7 @@ export default function TabLayout() {
         }}
       >
         <Stack.Screen name="(home)" />
+        <Stack.Screen name="tracking" />
         <Stack.Screen name="patients" />
         <Stack.Screen name="communication" />
         <Stack.Screen name="profile" />

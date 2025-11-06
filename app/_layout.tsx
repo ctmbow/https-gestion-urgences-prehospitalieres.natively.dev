@@ -16,6 +16,7 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { Button } from "@/components/button";
 import { WidgetProvider } from "@/contexts/WidgetContext";
+import { PatientProvider } from "@/contexts/PatientContext";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -84,6 +85,7 @@ export default function RootLayout() {
           value={colorScheme === "dark" ? CustomDarkTheme : CustomDefaultTheme}
         >
           <WidgetProvider>
+            <PatientProvider>
             <GestureHandlerRootView>
             <Stack>
               {/* Main app with tabs */}
@@ -117,6 +119,7 @@ export default function RootLayout() {
             </Stack>
             <SystemBars style={"auto"} />
             </GestureHandlerRootView>
+            </PatientProvider>
           </WidgetProvider>
         </ThemeProvider>
     </>
